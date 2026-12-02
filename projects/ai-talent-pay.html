@@ -10,6 +10,7 @@
   <meta property="og:title" content="The Price of AI Talent · Liam Haydon">
   <meta property="og:description" content="Which AI and data roles pay most, whether remote work costs pay, and whether the AI premium is holding, from 151,445 salaries.">
   <meta property="og:url" content="https://liamhaydon.github.io/projects/ai-talent-pay.html">
+  <meta property="og:image" content="https://liamhaydon.github.io/assets/img/ai-pay-top-roles.png">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,21 +88,30 @@
         <h3>AI/ML specialists lead the pay table</h3>
         <p>Among the 19 AI and data job titles with at least 300 US responses in 2024–2025, Machine Learning Engineer has the highest median. Four of the top five titles are AI/ML roles. Pay within a single title varies a lot: the middle 80% of Data Scientists earn anywhere from $93k to $241k.</p>
         <ul class="stats"><li><b>$194k</b>ML Engineer median</li><li><b>4 of 5</b>Top titles that are AI/ML</li><li><b>2.0×</b>Highest vs. lowest title</li></ul>
-        <p><a href="ai-talent-pay/viz1-svg.html">Open the live chart (pure SVG) →</a></p>
+        <figure>
+          <img src="../assets/img/ai-pay-top-roles.png" alt="Range plot of 19 AI and data job titles: Machine Learning Engineer has the highest median at $194k and Data Management Analyst the lowest at $95k, with AI/ML titles clustered at the top">
+          <figcaption>Dot = median, thick bar = middle 50%, thin line = 10th to 90th percentile. <a href="ai-talent-pay/viz1-svg.html">Open the live chart (pure SVG) →</a></figcaption>
+        </figure>
       </article>
 
       <article class="finding">
         <h3>Fully remote workers earn a little less, except at the top</h3>
         <p>At the entry, mid and senior levels, the median remote salary is 4% to 9% below on-site. The gap is widest at mid level. Remote executives report a higher median, but there are only 217 of them, so I wouldn't lean on that result.</p>
         <ul class="stats"><li><b>−9%</b>Mid level: $120k vs $132k</li><li><b>−6%</b>Senior: $150k vs $160k</li><li><b>23%</b>Of responses fully remote</li></ul>
-        <p><a href="ai-talent-pay/viz2-canvas.html">Open the live chart (HTML5 Canvas) →</a></p>
+        <figure>
+          <img src="../assets/img/ai-pay-remote.png" alt="Salary distributions for on-site and fully remote workers at entry, mid, senior and executive levels, with the remote median slightly lower at every level except executive">
+          <figcaption>Gray = on-site, violet = fully remote. The short marks under each row are the medians. <a href="ai-talent-pay/viz2-canvas.html">Open the live chart (HTML5 Canvas) →</a></figcaption>
+        </figure>
       </article>
 
       <article class="finding">
         <h3>The AI premium is real, but it isn't growing</h3>
         <p>I grouped 400+ job titles into four role families by keyword. In 2025, the AI/ML median was 17% above Data Science and 64% above Analytics. The premium over Data Science was about the same in 2022 (19%). What did change is volume: AI/ML went from 11% to 19% of the responses in these four families.</p>
         <ul class="stats"><li><b>$180k</b>AI/ML median, 2025</li><li><b>+17%</b>Over Data Science</li><li><b>11% → 19%</b>AI/ML share of responses</li></ul>
-        <p><a href="ai-talent-pay/viz3-chartjs.html">Open the live chart (Chart.js) →</a></p>
+        <figure>
+          <img src="../assets/img/ai-pay-premium.png" alt="Line chart of median salary by role family from 2022 to 2025: AI/ML stays highest near $180k, Data Science and Data Engineering near $150k, Analytics near $110k">
+          <figcaption>Median salary by role family, 2022–2025. <a href="ai-talent-pay/viz3-chartjs.html">Open the live chart (Chart.js) →</a></figcaption>
+        </figure>
       </article>
 
     </div>

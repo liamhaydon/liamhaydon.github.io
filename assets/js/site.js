@@ -246,6 +246,7 @@
 
   var MAKERS = { pay: demoPay, ev: demoEV, ai: demoAI, contoso: demoContoso, fair: demoFair };
   document.querySelectorAll("[data-demo]").forEach(function (el) {
+    if (!MAKERS[el.dataset.demo]) return;   // an unknown demo never stops the others
     el.classList.add("demo");
     MAKERS[el.dataset.demo](el);
   });
