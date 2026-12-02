@@ -1,6 +1,6 @@
 /* Homepage script: live mini-demos and the Boulder clock.
    Every demo number comes from Liam's project pages. Mount a demo with:
-   <div data-demo="ev"></div>  <div data-demo="ai"></div>  <div data-demo="contoso"></div>  <div data-demo="fair"></div> */
+   <div data-demo="ev"></div>  <div data-demo="ai"></div>  <div data-demo="contoso"></div>  <div data-demo="fair"></div>  <div data-demo="pay"></div> */
 (function () {
   var AI = {
     conds: [
@@ -34,6 +34,19 @@
     { name: "Idle time", cap: "Share of plug-in time spent parked but not charging", max: 35, fmt: function (v) { return v + "%"; },
       note: "Downtown, 29% of plug-in time is idle, about twice the rate at parks.",
       rows: [["Other city site", 31], ["Downtown", 29], ["Boulder Junction", 23], ["Rec center", 18], ["Park", 14]] }
+  ];
+
+  // AI talent pay: medians from projects/ai-talent-pay.html (US companies, full-time).
+  var PAY = [
+    { name: "Top roles", cap: "Median salary by job title, 2024–2025", max: 200, fmt: function (v) { return "$" + v + "k"; },
+      note: "Machine Learning Engineer has the highest median. Four of the top five titles are AI/ML.",
+      rows: [["ML Engineer", 194], ["AI Engineer", 175], ["ML Scientist", 173], ["Data Scientist", 155], ["Data Analyst", 101]] },
+    { name: "Remote pay", cap: "How far the remote median falls below on-site", max: 10, fmt: function (v) { return "−" + v + "%"; },
+      note: "Remote pay is 4% to 9% lower below the executive level. The gap is widest at mid level.",
+      rows: [["Entry", 4], ["Mid", 9], ["Senior", 6]] },
+    { name: "AI premium", cap: "Median salary by role family, 2025", max: 200, fmt: function (v) { return "$" + v + "k"; },
+      note: "AI/ML pays 17% more than Data Science and 64% more than Analytics.",
+      rows: [["AI/ML", 180], ["Data Science", 154], ["Data Engineering", 150], ["Analytics", 110]] }
   ];
 
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -218,7 +231,20 @@
     t.pick(0);
   }
 
-  var MAKERS = { ev: demoEV, ai: demoAI, contoso: demoContoso, fair: demoFair };
+  function demoPay(el) {
+    var cap = h("p", "d-cap"), read = h("p", "d-read"), box = h("div");
+    read.setAttribute("aria-live", "polite");
+    var t = toggle(PAY.map(function (v) { return v.name; }), function (i) {
+      var v = PAY[i], chart = bars(v.rows, v.max, v.fmt);
+      box.textContent = ""; box.appendChild(chart);
+      chart.set(v.rows.map(function (r) { return r[1]; }));
+      cap.textContent = v.cap; read.textContent = v.note;
+    }, "Pick a question");
+    el.append(cap, t, box, read);
+    t.pick(0);
+  }
+
+  var MAKERS = { pay: demoPay, ev: demoEV, ai: demoAI, contoso: demoContoso, fair: demoFair };
   document.querySelectorAll("[data-demo]").forEach(function (el) {
     el.classList.add("demo");
     MAKERS[el.dataset.demo](el);

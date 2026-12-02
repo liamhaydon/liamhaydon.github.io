@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2 · Does remote cost you pay? (Canvas) · Liam Haydon</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/viz.css?v=1">
+  <style>
+    :root { --onsite: #52514e; --remote: #6250d6; }
+    @media (prefers-color-scheme: dark) { :root { --onsite: #c3c2b7; --remote: #9085e9; } }
+    #canvas { height: 560px; cursor: crosshair; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">Liam Haydon</a>
+      <nav class="nav" aria-label="Pages">
+        <a href="../ai-talent-pay.html">Overview</a>
+        <a href="viz1-svg.html">1 · Top roles</a>
+        <a href="viz2-canvas.html" aria-current="page">2 · Remote pay</a>
+        <a href="viz3-chartjs.html">3 · AI premium</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <section class="page-head" style="padding-bottom:4px">
+      <p class="eyebrow">Business question 2 · HTML5 Canvas</p>
+      <h1>Does going remote cost you pay at each career stage?</h1>
+      <p class="lede">I wanted to know whether fully remote AI and data workers earn less than people who work on-site,
+        how big that gap is, and whether it changes as people get more senior.</p>
+    </section>
+
+    <section class="takeaway" id="takeaway" aria-label="Key findings"></section>
+
+    <section class="card">
+      <div class="chart-head">
+        <div>
+          <h2>Salary distribution: on-site vs. fully remote</h2>
+          <p>US companies · full-time · all AI &amp; data roles · 2024–2025 · each curve shows the share of that group in each $10k band</p>
+        </div>
+        <ul class="legend">
+          <li><span class="swatch" style="background:var(--onsite);opacity:.35"></span>On-site (0% remote)</li>
+          <li><span class="swatch line" style="background:var(--remote)"></span>Fully remote (100%)</li>
+        </ul>
+      </div>
+      <div class="chart-box" id="chart">
+        <canvas id="canvas" role="img" aria-label="Ridgeline chart comparing on-site and remote salary distributions by experience level"></canvas>
+      </div>
+      <p class="source">Source: ai-jobs.net Salaries (CC0). Hybrid (50% remote) responses are &lt;1% of the sample and are excluded. Salaries above $400k are grouped into the last band. Hover to compare a salary band.</p>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>How to read it</h2>
+        <ul>
+          <li>Each row is one seniority level. The <b>gray area</b> is on-site workers and the <b>violet line</b> is fully remote workers.</li>
+          <li>A curve's height is the share of that group earning within a $10k band, so groups of different sizes can be compared directly.</li>
+          <li>The <b>short vertical marks</b> are each group's median. When the violet mark sits left of the gray one, remote workers at that level earn less.</li>
+          <li>All rows use the same vertical scale, so a flatter, wider curve means pay is more spread out.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Why Canvas?</h2>
+        <p>The chart bins more than 100,000 salary records on every load and redraws on each mouse move for the crosshair.
+          Canvas draws pixels directly, with no DOM node per shape, so it stays fast at this scale. I handle
+          <code>devicePixelRatio</code> so it stays sharp on Retina screens, and a <code>ResizeObserver</code> redraws it when the window changes size.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>View the data table</summary>
+        <table id="table"></table>
+      </details>
+    </section>
+
+    <nav class="pager" aria-label="Pager">
+      <a href="viz1-svg.html">← Highest-paying roles</a>
+      <a href="viz3-chartjs.html">Next: Is the AI premium real? →</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Liam Haydon · <a href="../../index.html#work">All projects</a></span>
+      <span>Data: ai-jobs.net Salaries (CC0) · Pure Canvas 2D, no libraries</span>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script>
+  const BIN = 10000, MAX = 400000, NB = MAX / BIN;   // 40 bins: $0–10k … $390k+
+  const GROUPS = [{ key: 0, name: 'On-site' }, { key: 100, name: 'Remote' }];
+
+  loadSalaries().then(all => {
+    // ---- Data prep: histogram + median per (level, arrangement) ----
+    const rows = usFullTime(all, 2024).filter(r => r.fam !== 'Other' && r.remote !== 50);
+    const levels = EXP_ORDER.map(exp => {
+      const out = { exp, name: EXP_LABEL[exp] };
+      for (const g of GROUPS) {
+        const vals = rows.filter(r => r.exp === exp && r.remote === g.key).map(r => r.usd);
+        const counts = new Array(NB).fill(0);
+        for (const v of vals) counts[Math.min(NB - 1, Math.floor(v / BIN))]++;
+        out[g.key] = { ...summarize(vals), counts, share: counts.map(c => c / vals.length) };
+      }
+      out.gap = out[100].median / out[0].median - 1;
+      return out;
+    });
+    const peak = Math.max(...levels.flatMap(l => [...l[0].share, ...l[100].share]));
+
+    // ---- Takeaways ----
+    const nonExec = levels.filter(l => l.exp !== 'EX');
+    const worst = nonExec.reduce((a, b) => (a.gap < b.gap ? a : b));
+    const ex = levels.find(l => l.exp === 'EX');
+    const remoteShare = rows.filter(r => r.remote === 100).length / rows.length;
+    const signed = g => (g >= 0 ? '+' : '−') + fmtPct(Math.abs(g));
+    document.getElementById('takeaway').innerHTML = `
+      <div class="stat"><div class="label">Largest remote discount</div><div class="value">${signed(worst.gap)}</div><div class="note">${worst.name} level: ${fmtK(worst[100].median)} remote vs. ${fmtK(worst[0].median)} on-site</div></div>
+      <div class="stat"><div class="label">Senior-level gap</div><div class="value">${signed(levels[2].gap)}</div><div class="note">median remote vs. on-site</div></div>
+      <div class="stat"><div class="label">Executive-level gap</div><div class="value">${signed(ex.gap)}</div><div class="note">reverses at the top, but only ${fmtInt(ex[100].n)} remote execs, so treat with caution</div></div>
+      <div class="stat"><div class="label">Fully remote share</div><div class="value">${fmtPct(remoteShare)}</div><div class="note">of ${fmtInt(rows.length)} responses</div></div>`;
+
+    // ---- Table ----
+    document.getElementById('table').innerHTML =
+      '<tr><th>Level</th><th>On-site n</th><th>On-site median</th><th>Remote n</th><th>Remote median</th><th>Gap</th></tr>' +
+      levels.map(l => `<tr><td>${l.name}</td><td>${fmtInt(l[0].n)}</td><td>${fmtK(l[0].median)}</td><td>${fmtInt(l[100].n)}</td><td>${fmtK(l[100].median)}</td><td>${signed(l.gap)}</td></tr>`).join('');
+
+    // ---- Canvas drawing ----
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const box = document.getElementById('chart');
+    const tip = makeTooltip(box);
+    const M = { left: 96, right: 16, top: 24, bottom: 34 };
+    let W = 0, H = 0, hoverBin = -1, hoverRow = -1;
+
+    const xOf = v => M.left + (v / MAX) * (W - M.left - M.right);
+    const rowH = () => (H - M.top - M.bottom) / levels.length;
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function curve(share, base, amp) {
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), base);
+      share.forEach((s, i) => {
+        const y = base - (s / peak) * amp;
+        ctx.lineTo(xOf(i * BIN), y);
+        ctx.lineTo(xOf((i + 1) * BIN), y);     // step histogram: flat top per bin
+      });
+      ctx.lineTo(xOf(MAX), base);
+    }
+
+    function draw() {
+      const C = { onsite: cssVar('--onsite'), remote: cssVar('--remote'), grid: cssVar('--grid'), axis: cssVar('--axis'),
+                  text: cssVar('--text-primary'), text2: cssVar('--text-secondary'), muted: cssVar('--text-muted'), surface: cssVar('--surface-1') };
+      ctx.clearRect(0, 0, W, H);
+      ctx.font = '12px ' + cssVar('--font');
+      const rh = rowH(), amp = rh * 0.82, bottom = H - M.bottom;
+      const narrow = W < 560, step = narrow ? 100000 : 50000;   // fewer ticks, shorter labels on phones
+
+      // Hover band
+      if (hoverBin >= 0) {
+        ctx.fillStyle = C.grid;
+        ctx.fillRect(xOf(hoverBin * BIN), M.top - 8, xOf(BIN) - xOf(0), bottom - M.top + 8);
+      }
+      // Vertical gridlines + x ticks
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let v = 0; v <= MAX; v += step) {
+        ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(Math.round(xOf(v)) + .5, M.top - 8); ctx.lineTo(Math.round(xOf(v)) + .5, bottom); ctx.stroke();
+        ctx.fillStyle = C.muted; ctx.textAlign = v === MAX ? 'right' : 'center';
+        ctx.fillText(v === MAX ? '$400k+' : fmtK(v), xOf(v) + (v === MAX ? 4 : 0), bottom + 10);
+      }
+
+      levels.forEach((l, i) => {
+        const base = M.top + (i + 1) * rh;
+        // Baseline
+        ctx.strokeStyle = C.axis; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(M.left, base + .5); ctx.lineTo(W - M.right, base + .5); ctx.stroke();
+        // On-site: filled area
+        curve(l[0].share, base, amp); ctx.closePath();
+        ctx.globalAlpha = .22; ctx.fillStyle = C.onsite; ctx.fill(); ctx.globalAlpha = 1;
+        // Remote: 2px line with surface halo so it reads over the fill
+        curve(l[100].share, base, amp);
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = C.surface; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = C.remote; ctx.lineWidth = 2; ctx.stroke();
+        // Median markers
+        for (const [g, color] of [[0, C.onsite], [100, C.remote]]) {
+          const mx = xOf(l[g].median);
+          ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(mx, base - 2); ctx.lineTo(mx, base + 7); ctx.stroke();
+          ctx.lineCap = 'butt';
+        }
+        // Row label + direct median labels
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = C.text; ctx.font = '600 14px ' + cssVar('--font');
+        ctx.fillText(l.name, 8, base - 8);
+        ctx.fillStyle = C.muted; ctx.font = '12px ' + cssVar('--font');
+        ctx.fillText(`n = ${fmtInt(l[0].n + l[100].n)}`, 8, base + 8);
+        ctx.textAlign = 'right'; ctx.fillStyle = C.text2;
+        const gapTxt = narrow
+          ? `${fmtK(l[0].median)} vs ${fmtK(l[100].median)} (${signed(l.gap)})`
+          : `On-site ${fmtK(l[0].median)}  ·  Remote ${fmtK(l[100].median)}  (${signed(l.gap)})`;
+        ctx.fillText(gapTxt, W - M.right, base - rh + 18);
+      });
+    }
+
+    function onMove(e) {
+      const r = canvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      const bin = Math.floor(((mx - M.left) / (W - M.left - M.right)) * NB);
+      const row = Math.floor((my - M.top) / rowH());
+      if (bin < 0 || bin >= NB || row < 0 || row >= levels.length) { hoverBin = -1; tip.hide(); draw(); return; }
+      hoverBin = bin; hoverRow = row; draw();
+      const l = levels[row], lo = bin * BIN;
+      const range = bin === NB - 1 ? '$390k and up' : `${fmtK(lo)} – ${fmtK(lo + BIN)}`;
+      tip.show(`<div class="tt-title">${l.name} · ${range}</div>
+        <div class="tt-row"><span>On-site</span><b>${fmtPct(l[0].share[bin], 1)} (${fmtInt(l[0].counts[bin])})</b></div>
+        <div class="tt-row"><span>Remote</span><b>${fmtPct(l[100].share[bin], 1)} (${fmtInt(l[100].counts[bin])})</b></div>`, mx, my);
+    }
+    canvas.addEventListener('mousemove', onMove);
+    canvas.addEventListener('mouseleave', () => { hoverBin = -1; tip.hide(); draw(); });
+    new ResizeObserver(resize).observe(canvas);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  }).catch(err => {
+    const p = document.createElement('p'); document.getElementById('chart').replaceChildren(p); showStatus(p, err);
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3 · Is the AI premium real? (Chart.js) · Liam Haydon</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/viz.css?v=1">
+  <style> .chart-box { height: 440px; } </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">Liam Haydon</a>
+      <nav class="nav" aria-label="Pages">
+        <a href="../ai-talent-pay.html">Overview</a>
+        <a href="viz1-svg.html">1 · Top roles</a>
+        <a href="viz2-canvas.html">2 · Remote pay</a>
+        <a href="viz3-chartjs.html" aria-current="page">3 · AI premium</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <section class="page-head" style="padding-bottom:4px">
+      <p class="eyebrow">Business question 3 · Chart.js</p>
+      <h1>Is the "AI premium" real, and is it holding?</h1>
+      <p class="lede">I grew up near San Francisco, where AI/ML jobs get a lot of attention. I wanted to check two things:
+        do AI/ML roles really pay more than traditional data roles, and is that gap growing or fading?</p>
+    </section>
+
+    <section class="takeaway" id="takeaway" aria-label="Key findings"></section>
+
+    <section class="card">
+      <div class="chart-head">
+        <div>
+          <h2 id="chart-title">Median salary by role family</h2>
+          <p>US companies · full-time · 2022–2025</p>
+        </div>
+        <div class="seg" role="group" aria-label="Metric">
+          <button type="button" data-metric="median" aria-pressed="true">Median salary</button>
+          <button type="button" data-metric="share" aria-pressed="false">Share of responses</button>
+        </div>
+      </div>
+      <ul class="legend" id="legend" style="margin-bottom:12px"></ul>
+      <div class="chart-box"><canvas id="chart" role="img" aria-label="Line chart of median salary by role family, 2022 to 2025"></canvas></div>
+      <p class="source">Source: ai-jobs.net Salaries (CC0). 2022 has fewer responses (n shown in tooltip), so read its values with more caution. Hover a year to compare.</p>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>How to read it</h2>
+        <ul>
+          <li>Each line is one role family. Job titles were grouped by keyword, e.g. "Machine Learning Engineer" and "AI Engineer" count as <b>AI/ML</b>.</li>
+          <li><b>Median salary</b> view: the vertical distance between two lines is the pay premium one family has over the other.</li>
+          <li><b>Share of responses</b> view: each family's slice of all responses that year, a rough proxy for how much of the data workforce it represents.</li>
+          <li>The two metrics use different units, so they're on separate views rather than two y-axes on one chart.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Why Chart.js?</h2>
+        <p>For a standard time-series comparison, a library gives you tested axes, responsive resizing, animation and an
+          accessible tooltip with very little code. I used Chart.js for that and customized it: colors come from the site's
+          CSS variables, and a small plugin I wrote labels each line at its end, so the color legend isn't the only way to tell lines apart.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>View the data table</summary>
+        <table id="table"></table>
+      </details>
+    </section>
+
+    <nav class="pager" aria-label="Pager">
+      <a href="viz2-canvas.html">← Does remote cost you pay?</a>
+      <a href="../ai-talent-pay.html">Back to the project overview →</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Liam Haydon · <a href="../../index.html#work">All projects</a></span>
+      <span>Data: ai-jobs.net Salaries (CC0) · Chart.js 4</span>
+    </div>
+  </footer>
+
+  <script src="js/chart.umd.min.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+  const YEARS = [2022, 2023, 2024, 2025];
+
+  loadSalaries().then(all => {
+    // ---- Data prep ----
+    const rows = usFullTime(all, 2022).filter(r => r.fam !== 'Other');
+    const stats = {};      // stats[fam][year] = { median, n, share }
+    for (const y of YEARS) {
+      const yr = rows.filter(r => r.year === y);
+      for (const f of FAMILIES) {
+        const vals = yr.filter(r => r.fam === f).map(r => r.usd);
+        (stats[f] ??= {})[y] = { ...summarize(vals), share: vals.length / yr.length };
+      }
+    }
+    const S = (f, y) => stats[f][y];
+
+    // ---- Takeaways ----
+    const last = 2025, first = 2022;
+    const prem = f => S('AI/ML', last).median / S(f, last).median - 1;
+    const premDS22 = S('AI/ML', first).median / S('Data Science', first).median - 1;
+    document.getElementById('takeaway').innerHTML = `
+      <div class="stat"><div class="label">AI/ML median, ${last}</div><div class="value">${fmtK(S('AI/ML', last).median)}</div><div class="note">highest of the four families</div></div>
+      <div class="stat"><div class="label">Premium over Data Science</div><div class="value">+${fmtPct(prem('Data Science'))}</div><div class="note">was +${fmtPct(premDS22)} in ${first}</div></div>
+      <div class="stat"><div class="label">Premium over Analytics</div><div class="value">+${fmtPct(prem('Analytics'))}</div><div class="note">${fmtK(S('AI/ML', last).median - S('Analytics', last).median)} a year more at the median</div></div>
+      <div class="stat"><div class="label">AI/ML share of responses</div><div class="value">${fmtPct(S('AI/ML', first).share)} → ${fmtPct(S('AI/ML', last).share)}</div><div class="note">${first} → ${last}</div></div>`;
+
+    document.getElementById('legend').innerHTML = FAMILIES.map(f =>
+      `<li><span class="swatch line" style="background:${familyColor(f)}"></span>${f}</li>`).join('');
+
+    document.getElementById('table').innerHTML =
+      '<tr><th>Family</th>' + YEARS.map(y => `<th>${y} median</th>`).join('') + YEARS.map(y => `<th>${y} n</th>`).join('') + '</tr>' +
+      FAMILIES.map(f => `<tr><td>${f}</td>` + YEARS.map(y => `<td>${fmtK(S(f, y).median)}</td>`).join('') +
+        YEARS.map(y => `<td>${fmtInt(S(f, y).n)}</td>`).join('') + '</tr>').join('');
+
+    // ---- Chart.js ----
+    let metric = 'median';
+    const fmtVal = v => metric === 'median' ? fmtK(v) : fmtPct(v);
+    const dataFor = f => YEARS.map(y => metric === 'median' ? S(f, y).median : S(f, y).share);
+
+    // Plugin: draw each series' name at the end of its line (direct labels).
+    const endLabels = {
+      id: 'endLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const pts = chart.data.datasets.map((ds, i) => {
+          const p = chart.getDatasetMeta(i).data.at(-1);
+          return { label: ds.label, color: ds.borderColor, x: p.x, y: p.y };
+        }).sort((a, b) => a.y - b.y);
+        for (let i = 1; i < pts.length; i++) pts[i].y = Math.max(pts[i].y, pts[i - 1].y + 16);  // de-collide
+        ctx.save();
+        ctx.font = '600 12px ' + cssVar('--font'); ctx.textBaseline = 'middle';
+        pts.forEach(p => {
+          ctx.fillStyle = cssVar('--text-secondary'); ctx.fillText(p.label, p.x + 12, p.y);
+        });
+        ctx.restore();
+      },
+    };
+
+    function build() {
+      const text2 = cssVar('--text-muted'), grid = cssVar('--grid');
+      Chart.defaults.font.family = cssVar('--font');
+      Chart.defaults.color = text2;
+      return new Chart(document.getElementById('chart'), {
+        type: 'line',
+        data: {
+          labels: YEARS,
+          datasets: FAMILIES.map(f => ({
+            label: f, data: dataFor(f), borderColor: familyColor(f), backgroundColor: familyColor(f),
+            borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, pointBorderColor: cssVar('--surface-1'), pointBorderWidth: 2, tension: 0,
+          })),
+        },
+        options: {
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          layout: { padding: { right: 130, top: 8 } },
+          scales: {
+            x: { grid: { display: false }, border: { color: cssVar('--axis') } },
+            y: { grid: { color: grid }, border: { display: false },
+                 ticks: { callback: v => fmtVal(v), maxTicksLimit: 6 } },
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: cssVar('--surface-1'), titleColor: cssVar('--text-primary'), bodyColor: cssVar('--text-secondary'),
+              borderColor: cssVar('--border'), borderWidth: 1, padding: 12, boxPadding: 4, usePointStyle: true,
+              itemSort: (a, b) => b.raw - a.raw,
+              callbacks: {
+                label: c => ` ${c.dataset.label}: ${fmtVal(c.raw)}  (n = ${fmtInt(S(c.dataset.label, c.label).n)})`,
+              },
+            },
+          },
+        },
+        plugins: [endLabels],
+      });
+    }
+    let chart = build();
+
+    document.querySelectorAll('.seg button').forEach(btn => btn.addEventListener('click', () => {
+      metric = btn.dataset.metric;
+      document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b === btn));
+      document.getElementById('chart-title').textContent =
+        metric === 'median' ? 'Median salary by role family' : 'Share of survey responses by role family';
+      chart.data.datasets.forEach(ds => ds.data = dataFor(ds.label));
+      chart.update();
+    }));
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { chart.destroy(); chart = build(); });
+  }).catch(err => {
+    const p = document.createElement('p'); document.querySelector('.chart-box').replaceChildren(p); showStatus(p, err);
+  });
+  </script>
+</body>
+</html>

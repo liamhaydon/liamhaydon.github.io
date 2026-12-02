@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1 · Highest-paying AI &amp; data roles (SVG) · Liam Haydon</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/viz.css?v=1">
+  <style>
+    .row-hit { fill: transparent; cursor: default; }
+    .row:hover .row-hit, .row:focus .row-hit { fill: var(--bg); }
+    .row:focus { outline: none; }
+    .lbl { fill: var(--text-secondary); font-size: 13px; }
+    .row:hover .lbl { fill: var(--text-primary); font-weight: 600; }
+    .val { fill: var(--text-primary); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .cnt { fill: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .tick { fill: var(--text-muted); font-size: 12px; }
+    .gridline { stroke: var(--grid); stroke-width: 1; }
+    .ref { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+    .colhead { fill: var(--text-muted); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+    .key { display:flex; gap:16px; font-size:12px; color:var(--text-muted); align-items:center; flex-wrap:wrap; }
+    .key svg { width:auto; display:inline-block; vertical-align:middle; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">Liam Haydon</a>
+      <nav class="nav" aria-label="Pages">
+        <a href="../ai-talent-pay.html">Overview</a>
+        <a href="viz1-svg.html" aria-current="page">1 · Top roles</a>
+        <a href="viz2-canvas.html">2 · Remote pay</a>
+        <a href="viz3-chartjs.html">3 · AI premium</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <section class="page-head" style="padding-bottom:4px">
+      <p class="eyebrow">Business question 1 · Pure SVG</p>
+      <h1>Which AI and data roles command the highest pay?</h1>
+      <p class="lede">A median alone hides a lot when you're comparing an offer or budgeting a new hire.
+        I plotted the typical salary <em>and</em> the realistic range for the most common AI and data job titles at US companies.</p>
+    </section>
+
+    <section class="takeaway" id="takeaway" aria-label="Key findings"></section>
+
+    <section class="card">
+      <div class="chart-head">
+        <div>
+          <h2>Salary range by job title</h2>
+          <p>US companies · full-time · 2024–2025 · titles with 300+ responses</p>
+        </div>
+        <ul class="legend" id="legend"></ul>
+      </div>
+      <div class="key" aria-hidden="true">
+        <span><svg width="16" height="12"><circle cx="8" cy="6" r="5" fill="var(--text-secondary)"/></svg> Median</span>
+        <span><svg width="28" height="12"><rect x="0" y="2" width="28" height="8" rx="4" fill="var(--text-secondary)" opacity=".3"/></svg> Middle 50% (25th–75th pct.)</span>
+        <span><svg width="28" height="12"><line x1="0" y1="6" x2="28" y2="6" stroke="var(--text-secondary)" stroke-width="2" opacity=".45"/></svg> 10th–90th pct.</span>
+        <span><svg width="20" height="12"><line x1="10" y1="0" x2="10" y2="12" class="ref"/></svg> Median of all roles shown</span>
+      </div>
+      <div class="chart-box" id="chart"><p class="status">Loading 150k salary records…</p></div>
+      <p class="source">Source: ai-jobs.net Salaries (CC0). Hover a row for details.</p>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>How to read it</h2>
+        <ul>
+          <li>Each row is one job title, sorted from the highest median salary to the lowest.</li>
+          <li>The <b>dot</b> is the median: half of respondents earn more and half earn less.</li>
+          <li>The <b>thick bar</b> covers the middle 50% of salaries. A long bar means pay depends heavily on company, level and skills.</li>
+          <li>The <b>thin line</b> runs from the 10th to the 90th percentile, a realistic floor and ceiling for that title.</li>
+          <li><b>Color</b> shows the role family, which is the same color key used on every page.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Why SVG?</h2>
+        <p>This chart has only a few hundred shapes, and each one needs to be a separate, hoverable element with crisp text.
+          That's what SVG is good at. Every circle, rect and line is created with <code>document.createElementNS</code> from
+          percentiles computed in the browser, and the <code>viewBox</code> lets the chart scale to any screen width.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>View the data table</summary>
+        <table id="table"></table>
+      </details>
+    </section>
+
+    <nav class="pager" aria-label="Pager">
+      <a href="../ai-talent-pay.html">← Project overview</a>
+      <a href="viz2-canvas.html">Next: Does remote cost you pay? →</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Liam Haydon · <a href="../../index.html#work">All projects</a></span>
+      <span>Data: ai-jobs.net Salaries (CC0) · Pure SVG, no libraries</span>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script>
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs = {}, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  loadSalaries().then(all => {
+    // ---- Data prep ----
+    const rows = usFullTime(all, 2024).filter(r => r.fam !== 'Other');
+    const byTitle = groupBy(rows, r => r.title);
+    const data = [...byTitle].filter(([, rs]) => rs.length >= 300)
+      .map(([title, rs]) => ({ title, fam: rs[0].fam, ...summarize(rs.map(r => r.usd)) }))
+      .sort((a, b) => b.median - a.median);
+    const overall = summarize(rows.map(r => r.usd)).median;
+
+    // ---- Takeaways ----
+    const top = data[0], bottom = data[data.length - 1];
+    const ds = data.find(d => d.title === 'Data Scientist');
+    const aiTop5 = data.slice(0, 5).filter(d => d.fam === 'AI/ML').length;
+    document.getElementById('takeaway').innerHTML = `
+      <div class="stat"><div class="label">Highest median</div><div class="value">${fmtK(top.median)}</div><div class="note">${top.title}</div></div>
+      <div class="stat"><div class="label">Top vs. bottom title</div><div class="value">${(top.median / bottom.median).toFixed(1)}×</div><div class="note">${top.title} vs. ${bottom.title}</div></div>
+      <div class="stat"><div class="label">AI/ML titles in the top 5</div><div class="value">${aiTop5} of 5</div><div class="note">AI/ML specialists lead the pay table</div></div>
+      ${ds ? `<div class="stat"><div class="label">Data Scientist spread (P10–P90)</div><div class="value">${fmtK(ds.p10)}–${fmtK(ds.p90)}</div><div class="note">same title, very different pay</div></div>` : ''}`;
+
+    // ---- Legend ----
+    document.getElementById('legend').innerHTML = FAMILIES.map(f =>
+      `<li><span class="swatch" style="background:${familyColor(f)}"></span>${f}</li>`).join('');
+
+    // ---- Layout ----
+    const W = 940, rowH = 30, top0 = 34, labelW = 220, rightW = 120;
+    const H = top0 + data.length * rowH + 30;
+    const x0 = labelW, x1 = W - rightW;
+    const lo = Math.floor(Math.min(...data.map(d => d.p10)) / 50000) * 50000;
+    const hi = Math.ceil(Math.max(...data.map(d => d.p90)) / 50000) * 50000;
+    const x = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+
+    const box = document.getElementById('chart');
+    box.innerHTML = '';
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img',
+      'aria-label': `Range plot of salaries for ${data.length} AI and data job titles. Highest median: ${top.title} at ${fmtK(top.median)}.` }, box);
+
+    // Gridlines + axis ticks
+    for (let v = lo; v <= hi; v += 50000) {
+      el('line', { x1: x(v), x2: x(v), y1: top0 - 6, y2: H - 26, class: 'gridline' }, svg);
+      el('text', { x: x(v), y: H - 8, 'text-anchor': 'middle', class: 'tick' }, svg).textContent = fmtK(v);
+    }
+    // Column headers
+    el('text', { x: 0, y: 16, class: 'colhead' }, svg).textContent = 'Job title';
+    el('text', { x: W - 64, y: 16, class: 'colhead', 'text-anchor': 'end' }, svg).textContent = 'Median';
+    el('text', { x: W, y: 16, class: 'colhead', 'text-anchor': 'end' }, svg).textContent = 'n';
+
+    const tip = makeTooltip(box);
+    const surface = cssVar('--surface-1');
+
+    data.forEach((d, i) => {
+      const cy = top0 + i * rowH + rowH / 2;
+      const color = familyColor(d.fam);
+      const g = el('g', { class: 'row', tabindex: 0,
+        'aria-label': `${d.title}: median ${fmtK(d.median)}, middle 50% ${fmtK(d.p25)} to ${fmtK(d.p75)}` }, svg);
+      el('rect', { x: 0, y: cy - rowH / 2, width: W, height: rowH, rx: 6, class: 'row-hit' }, g);
+      el('text', { x: 8, y: cy + 4, class: 'lbl' }, g).textContent = d.title;
+      // 10–90 whisker
+      el('line', { x1: x(d.p10), x2: x(d.p90), y1: cy, y2: cy, stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: .45 }, g);
+      // IQR bar
+      el('rect', { x: x(d.p25), y: cy - 5, width: x(d.p75) - x(d.p25), height: 10, rx: 5, fill: color, opacity: .3 }, g);
+      // Median dot with surface ring
+      el('circle', { cx: x(d.median), cy, r: 6, fill: color, stroke: surface, 'stroke-width': 2 }, g);
+      // Right-hand values
+      el('text', { x: W - 64, y: cy + 4, class: 'val', 'text-anchor': 'end' }, g).textContent = fmtK(d.median);
+      el('text', { x: W, y: cy + 4, class: 'cnt', 'text-anchor': 'end' }, g).textContent = fmtInt(d.n);
+
+      const html = `<div class="tt-title">${d.title}</div>
+        <div class="tt-row"><span>Family</span><b>${d.fam}</b></div>
+        <div class="tt-row"><span>Median</span><b>${fmtUSD(d.median)}</b></div>
+        <div class="tt-row"><span>Middle 50%</span><b>${fmtK(d.p25)} – ${fmtK(d.p75)}</b></div>
+        <div class="tt-row"><span>10th – 90th</span><b>${fmtK(d.p10)} – ${fmtK(d.p90)}</b></div>
+        <div class="tt-row"><span>vs. all-role median</span><b>${d.median >= overall ? '+' : ''}${fmtPct(d.median / overall - 1)}</b></div>
+        <div class="tt-row"><span>Responses</span><b>${fmtInt(d.n)}</b></div>`;
+      const place = () => { const s = box.clientWidth / W; tip.show(html, x(d.p90) * s, cy * s); };
+      g.addEventListener('mousemove', e => { const r = box.getBoundingClientRect(); tip.show(html, e.clientX - r.left, e.clientY - r.top); });
+      g.addEventListener('focus', place);
+      g.addEventListener('mouseleave', tip.hide); g.addEventListener('blur', tip.hide);
+    });
+
+    // Reference line: overall median (drawn on top, labeled)
+    el('line', { x1: x(overall), x2: x(overall), y1: top0 - 6, y2: H - 26, class: 'ref' }, svg);
+    el('text', { x: x(overall) + 4, y: top0 - 10, class: 'tick' }, svg).textContent = `All roles ${fmtK(overall)}`;
+
+    // ---- Table ----
+    document.getElementById('table').innerHTML =
+      '<tr><th>Job title</th><th>Family</th><th>n</th><th>P10</th><th>P25</th><th>Median</th><th>P75</th><th>P90</th></tr>' +
+      data.map(d => `<tr><td>${d.title}</td><td style="text-align:left">${d.fam}</td><td>${fmtInt(d.n)}</td><td>${fmtK(d.p10)}</td><td>${fmtK(d.p25)}</td><td><b>${fmtK(d.median)}</b></td><td>${fmtK(d.p75)}</td><td>${fmtK(d.p90)}</td></tr>`).join('');
+  }).catch(err => showStatus(document.querySelector('#chart .status'), err));
+  </script>
+</body>
+</html>

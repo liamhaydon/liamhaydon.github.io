@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Price of AI Talent · Liam Haydon</title>
+  <meta name="description" content="Three interactive charts on 151,445 AI, ML and data salaries: which roles pay most, whether remote work costs pay, and whether the AI premium is holding. Built with SVG, Canvas and Chart.js.">
+  <link rel="canonical" href="https://liamhaydon.github.io/projects/ai-talent-pay.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Price of AI Talent · Liam Haydon">
+  <meta property="og:description" content="Which AI and data roles pay most, whether remote work costs pay, and whether the AI premium is holding, from 151,445 salaries.">
+  <meta property="og:url" content="https://liamhaydon.github.io/projects/ai-talent-pay.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=12">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "name": "The Price of AI Talent",
+    "description": "Three interactive web visualizations of the ai-jobs.net salary dataset, built with SVG, HTML5 Canvas and Chart.js.",
+    "url": "https://liamhaydon.github.io/projects/ai-talent-pay.html",
+    "author": { "@type": "Person", "name": "Liam Haydon", "url": "https://liamhaydon.github.io/" },
+    "keywords": "data visualization, SVG, Canvas, Chart.js, JavaScript, compensation analytics, AI jobs"
+  }
+  </script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Liam Haydon</a>
+    <ul>
+      <li><a href="../index.html#work">Work</a></li>
+      <li><a href="../index.html#about">About</a></li>
+      <li><a href="../index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+<header class="page-head">
+  <div class="wrap">
+    <p class="kicker">Class project · Web data visualization</p>
+    <h1>The Price of AI Talent</h1>
+    <p class="lead">
+      I took 151,445 self-reported AI, machine learning and data salaries and asked three questions about pay.
+      I answered each one with an interactive chart built a different way: hand-built SVG, HTML5 Canvas, and Chart.js.
+    </p>
+    <dl class="facts">
+      <div><dt>Tools</dt><dd>JavaScript · SVG · Canvas · Chart.js</dd></div>
+      <div><dt>Data</dt><dd>ai-jobs.net · 151,445 salaries</dd></div>
+      <div><dt>Sample</dt><dd>US, full-time, 2022–2025</dd></div>
+      <div><dt>Timeline</dt><dd>Fall 2026</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section id="scenario">
+  <div class="wrap two">
+    <div>
+      <h2>Three questions about pay</h2>
+      <p class="note">Which AI and data roles pay the most? Does working fully remote cost you pay, and does that change with seniority?
+      And is the "AI premium" real, and is it holding? I grew up in the Bay Area, where these jobs get a lot of attention, so I wanted to see what the numbers actually say.</p>
+    </div>
+    <div>
+      <h2>One public CSV</h2>
+      <p class="muted">
+        The <a href="https://github.com/foorilla/ai-jobs-net-salaries" target="_blank" rel="noopener">ai-jobs.net salary survey</a> (CC0) has one row per anonymous response:
+        year, experience level, job title, salary in USD, remote ratio, company location and size.
+        Each chart page loads the raw CSV and computes every number in the browser. Nothing is pre-calculated.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- FINDINGS: numbered automatically. -->
+<section id="findings">
+  <div class="wrap">
+    <h2>What I found</h2>
+    <div class="findings">
+
+      <article class="finding">
+        <h3>AI/ML specialists lead the pay table</h3>
+        <p>Among the 19 AI and data job titles with at least 300 US responses in 2024–2025, Machine Learning Engineer has the highest median. Four of the top five titles are AI/ML roles. Pay within a single title varies a lot: the middle 80% of Data Scientists earn anywhere from $93k to $241k.</p>
+        <ul class="stats"><li><b>$194k</b>ML Engineer median</li><li><b>4 of 5</b>Top titles that are AI/ML</li><li><b>2.0×</b>Highest vs. lowest title</li></ul>
+        <p><a href="ai-talent-pay/viz1-svg.html">Open the live chart (pure SVG) →</a></p>
+      </article>
+
+      <article class="finding">
+        <h3>Fully remote workers earn a little less, except at the top</h3>
+        <p>At the entry, mid and senior levels, the median remote salary is 4% to 9% below on-site. The gap is widest at mid level. Remote executives report a higher median, but there are only 217 of them, so I wouldn't lean on that result.</p>
+        <ul class="stats"><li><b>−9%</b>Mid level: $120k vs $132k</li><li><b>−6%</b>Senior: $150k vs $160k</li><li><b>23%</b>Of responses fully remote</li></ul>
+        <p><a href="ai-talent-pay/viz2-canvas.html">Open the live chart (HTML5 Canvas) →</a></p>
+      </article>
+
+      <article class="finding">
+        <h3>The AI premium is real, but it isn't growing</h3>
+        <p>I grouped 400+ job titles into four role families by keyword. In 2025, the AI/ML median was 17% above Data Science and 64% above Analytics. The premium over Data Science was about the same in 2022 (19%). What did change is volume: AI/ML went from 11% to 19% of the responses in these four families.</p>
+        <ul class="stats"><li><b>$180k</b>AI/ML median, 2025</li><li><b>+17%</b>Over Data Science</li><li><b>11% → 19%</b>AI/ML share of responses</li></ul>
+        <p><a href="ai-talent-pay/viz3-chartjs.html">Open the live chart (Chart.js) →</a></p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>Why three different techniques</h2>
+    <div class="three">
+      <div><h3>SVG for the range plot</h3><p>A few hundred shapes, each one hoverable with sharp text. Every circle, bar and label is an SVG element I create in JavaScript.</p></div>
+      <div><h3>Canvas for the distributions</h3><p>The ridgeline bins about 64,000 records and redraws on every mouse move. Canvas draws pixels directly, so it stays fast and sharp on Retina screens.</p></div>
+      <div><h3>Chart.js for the trend</h3><p>A standard line chart is what a library does well. I added a toggle and a small plugin that labels each line at its end.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="caveats">
+  <div class="wrap two">
+    <div>
+      <h2>Choices I made</h2>
+      <ul class="plain-list">
+        <li><strong>Medians, not averages,</strong> because a few $500k+ responses would pull averages up.</li>
+        <li><strong>Full-time roles at US companies, 2022–2025.</strong> Earlier years have too few responses.</li>
+        <li><strong>Four role families</strong> (AI/ML, Data Science, Data Engineering, Analytics), grouped by keywords in the job title.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Limits</h2>
+      <ul class="plain-list">
+        <li>Responses are voluntary, so this is not a random sample of workers.</li>
+        <li>Location is country-level only, so I can't separate the Bay Area from the rest of the US.</li>
+        <li>Keyword grouping is a judgment call. A title like "Engineer" with no other words falls outside all four families.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="applies">
+  <div class="wrap">
+    <h2>How this applies to your role</h2>
+    <div class="three">
+      <div><h3>Data analyst</h3><p>Turn a raw CSV into a clear question, a defensible number and a chart, and say plainly where the data falls short.</p></div>
+      <div><h3>Data visualization / BI</h3><p>Choose the right chart and the right rendering technique for the data's size and the reader's question.</p></div>
+      <div><h3>People analytics &amp; compensation</h3><p>Compare pay by role, level and work arrangement using medians and ranges instead of a single average.</p></div>
+    </div>
+  </div>
+</section>
+
+<nav class="next" aria-label="More projects">
+  <div class="wrap">
+    <a href="../index.html#work">← All projects</a>
+    <a href="boulder-ev-charging.html">Next: Who's Using Boulder's EV Chargers? →</a>
+  </div>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Liam Haydon</span>
+    <span>Data: ai-jobs.net Salaries (CC0), via github.com/foorilla/ai-jobs-net-salaries</span>
+  </div>
+</footer>
+
+</body>
+</html>
