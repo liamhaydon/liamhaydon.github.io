@@ -15,6 +15,7 @@
   --gold: #cfb87c;          /* true CU gold: rules, and anything on the photo */
   --ink: #12110e;           /* footer */
   --cA: #2a78d6; --cB: #eb6834; --cC: #1baf7a;   /* chart series on the AI page */
+  --cD: #eda100; --cE: #6250d6;                   /* chart series on the AI talent pay page */
   --serif: "Source Serif 4", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -25,7 +26,7 @@
   :root {
     --bg: #14130f; --soft: #1c1a15; --text: #eeeae0; --muted: #a39e92; --line: #2d2a23; --track: #24211b;
     --accent: #cfb87c; --fill: #cfb87c; --on-fill: #14130f; --ink: #0c0b09;
-    --cA: #3987e5; --cB: #d95926; --cC: #199e70;
+    --cA: #3987e5; --cB: #d95926; --cC: #199e70; --cD: #c98500; --cE: #9085e9;
   }
 }
 
@@ -198,6 +199,18 @@ td.hl { background: var(--soft); font-weight: 600; }
 .chart .val { fill: var(--text); }
 .tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .1s; max-width: 240px; background: var(--ink); color: #f4f2ec; font-size: .82rem; line-height: 1.4; padding: 8px 10px; border-radius: 6px; }
 .tip b { color: var(--gold); }
+.chart .lbl { font-size: 13px; fill: var(--text); }
+.chart .colhead { font-size: 11px; font-weight: 600; letter-spacing: .06em; }
+.chart .row { outline: none; }
+.chart .row .hit { fill: transparent; }
+.chart .row:hover .hit, .chart .row:focus .hit { fill: var(--soft); }
+.chart canvas { display: block; width: 100%; }
+.chart .loading { padding: 48px 0; text-align: center; font-size: .9rem; color: var(--muted); }
+.chart-tall { position: relative; height: 380px; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 0 0 10px; font-size: .78rem; color: var(--muted); }
+.key li { display: inline-flex; align-items: center; gap: 6px; }
+.finding .chart-card { margin: 6px 0 4px; }
+.finding .d-toggle { margin: 4px 0 10px; }
 
 .next { padding: 32px 0; font: 400 1.1rem var(--serif); }
 .next .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }

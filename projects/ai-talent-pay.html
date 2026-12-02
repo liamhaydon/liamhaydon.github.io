@@ -10,12 +10,11 @@
   <meta property="og:title" content="The Price of AI Talent · Liam Haydon">
   <meta property="og:description" content="Which AI and data roles pay most, whether remote work costs pay, and whether the AI premium is holding, from 151,445 salaries.">
   <meta property="og:url" content="https://liamhaydon.github.io/projects/ai-talent-pay.html">
-  <meta property="og:image" content="https://liamhaydon.github.io/assets/img/ai-pay-top-roles.png">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=12">
+  <link rel="stylesheet" href="../assets/css/style.css?v=13">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -49,7 +48,8 @@
     <h1>The Price of AI Talent</h1>
     <p class="lead">
       I took 151,445 self-reported AI, machine learning and data salaries and asked three questions about pay.
-      I answered each one with an interactive chart built a different way: hand-built SVG, HTML5 Canvas, and Chart.js.
+      Each chart below is live: it loads the raw data in your browser, so hover and click to explore.
+      I built each one a different way: hand-written SVG, HTML5 Canvas, and Chart.js.
     </p>
     <dl class="facts">
       <div><dt>Tools</dt><dd>JavaScript · SVG · Canvas · Chart.js</dd></div>
@@ -60,58 +60,124 @@
   </div>
 </header>
 
-<section id="scenario">
-  <div class="wrap two">
-    <div>
-      <h2>Three questions about pay</h2>
-      <p class="note">Which AI and data roles pay the most? Does working fully remote cost you pay, and does that change with seniority?
-      And is the "AI premium" real, and is it holding? I grew up in the Bay Area, where these jobs get a lot of attention, so I wanted to see what the numbers actually say.</p>
-    </div>
-    <div>
-      <h2>One public CSV</h2>
-      <p class="muted">
-        The <a href="https://github.com/foorilla/ai-jobs-net-salaries" target="_blank" rel="noopener">ai-jobs.net salary survey</a> (CC0) has one row per anonymous response:
-        year, experience level, job title, salary in USD, remote ratio, company location and size.
-        Each chart page loads the raw CSV and computes every number in the browser. Nothing is pre-calculated.
-      </p>
-    </div>
-  </div>
-</section>
-
-<!-- FINDINGS: numbered automatically. -->
+<!-- FINDINGS: numbered automatically. Charts are drawn by ai-talent-pay/charts.js from the CSV. -->
 <section id="findings">
   <div class="wrap">
-    <h2>What I found</h2>
+    <h2>Three questions, three live charts</h2>
     <div class="findings">
 
-      <article class="finding">
-        <h3>AI/ML specialists lead the pay table</h3>
-        <p>Among the 19 AI and data job titles with at least 300 US responses in 2024–2025, Machine Learning Engineer has the highest median. Four of the top five titles are AI/ML roles. Pay within a single title varies a lot: the middle 80% of Data Scientists earn anywhere from $93k to $241k.</p>
+      <!-- 1 · SVG -->
+      <article class="finding" id="roles">
+        <h3>Which AI and data roles pay the most?</h3>
+        <div class="chart-card" id="roles-card">
+          <p>Median salary and pay range by job title · US companies, full-time, 2024–2025 · titles with 300+ responses. Hover a row for details.</p>
+          <ul class="legend">
+            <li><span class="swatch" style="background:var(--cA)"></span>AI/ML</li>
+            <li><span class="swatch" style="background:var(--cB)"></span>Data Science</li>
+            <li><span class="swatch" style="background:var(--cC)"></span>Data Engineering</li>
+            <li><span class="swatch" style="background:var(--cD)"></span>Analytics</li>
+          </ul>
+          <ul class="key">
+            <li>● Median</li><li>▬ Middle 50%</li><li>— 10th to 90th percentile</li><li>┆ Median of all titles shown</li>
+          </ul>
+          <div class="chart" id="roles-chart" role="img" aria-label="Range plot of 19 AI and data job titles. Machine Learning Engineer has the highest median at $194k; Data Management Analyst the lowest at $95k."><p class="loading">Loading 151,445 salaries…</p></div>
+        </div>
+        <p>AI/ML specialists lead the pay table. Machine Learning Engineer has the highest median, and four of the top five titles are AI/ML roles. Pay within a single title still varies a lot: the middle 80% of Data Scientists earn anywhere from $93k to $241k.</p>
         <ul class="stats"><li><b>$194k</b>ML Engineer median</li><li><b>4 of 5</b>Top titles that are AI/ML</li><li><b>2.0×</b>Highest vs. lowest title</li></ul>
-        <figure>
-          <img src="../assets/img/ai-pay-top-roles.png" alt="Range plot of 19 AI and data job titles: Machine Learning Engineer has the highest median at $194k and Data Management Analyst the lowest at $95k, with AI/ML titles clustered at the top">
-          <figcaption>Dot = median, thick bar = middle 50%, thin line = 10th to 90th percentile. <a href="ai-talent-pay/viz1-svg.html">Open the live chart (pure SVG) →</a></figcaption>
-        </figure>
+        <div>
+          <details>
+            <summary>How to read this chart</summary>
+            <ul class="plain-list">
+              <li>Each row is one job title, sorted from the highest median to the lowest.</li>
+              <li>The <strong>dot</strong> is the median: half of respondents earn more, half earn less.</li>
+              <li>The <strong>thick bar</strong> covers the middle 50% of salaries. A long bar means pay for that title depends a lot on the company, level and skills.</li>
+              <li>The <strong>thin line</strong> runs from the 10th to the 90th percentile, a realistic floor and ceiling.</li>
+              <li>The <strong>dashed line</strong> is the median across every title shown, $143k.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>How I built it: hand-written SVG</summary>
+            <p class="muted">No chart library. My script computes the percentiles from the CSV, then creates every line, bar, dot and label as an SVG element with <code>createElementNS</code>. SVG suits this chart: a few hundred shapes, each one hoverable and focusable with the keyboard, with sharp text at any size. It redraws at the real width of the page, so on a phone the job titles move above each row.</p>
+          </details>
+          <details>
+            <summary>Show as a table</summary>
+            <div class="table-wrap"><table id="roles-table"></table></div>
+          </details>
+        </div>
       </article>
 
-      <article class="finding">
-        <h3>Fully remote workers earn a little less, except at the top</h3>
-        <p>At the entry, mid and senior levels, the median remote salary is 4% to 9% below on-site. The gap is widest at mid level. Remote executives report a higher median, but there are only 217 of them, so I wouldn't lean on that result.</p>
+      <!-- 2 · Canvas -->
+      <article class="finding" id="remote">
+        <h3>Does working fully remote cost you pay?</h3>
+        <div class="chart-card" id="remote-card">
+          <p>Salary distribution by experience level · US companies, full-time, AI and data roles, 2024–2025 · share of each group in each $10k band. Hover to compare a band.</p>
+          <ul class="legend">
+            <li><span class="swatch" style="background:var(--muted);opacity:.45"></span>On-site (0% remote)</li>
+            <li><span class="swatch" style="background:var(--cE)"></span>Fully remote (100%)</li>
+          </ul>
+          <div class="chart" id="remote-chart" role="img" aria-label="Salary distributions for on-site and fully remote workers at entry, mid, senior and executive levels. The remote median is 4% to 9% lower at entry, mid and senior levels."><p class="loading">Loading…</p></div>
+        </div>
+        <p>A little, except at the top. At the entry, mid and senior levels, the median remote salary is 4% to 9% below on-site, and the gap is widest at mid level. Remote executives report a higher median, but there are only 217 of them, so I wouldn't lean on that result.</p>
         <ul class="stats"><li><b>−9%</b>Mid level: $120k vs $132k</li><li><b>−6%</b>Senior: $150k vs $160k</li><li><b>23%</b>Of responses fully remote</li></ul>
-        <figure>
-          <img src="../assets/img/ai-pay-remote.png" alt="Salary distributions for on-site and fully remote workers at entry, mid, senior and executive levels, with the remote median slightly lower at every level except executive">
-          <figcaption>Gray = on-site, violet = fully remote. The short marks under each row are the medians. <a href="ai-talent-pay/viz2-canvas.html">Open the live chart (HTML5 Canvas) →</a></figcaption>
-        </figure>
+        <div>
+          <details>
+            <summary>How to read this chart</summary>
+            <ul class="plain-list">
+              <li>Each row is one experience level. The <strong>gray area</strong> is on-site workers and the <strong>violet line</strong> is fully remote workers.</li>
+              <li>A curve's height is the share of that group earning within a $10k band, so groups of different sizes compare fairly.</li>
+              <li>The <strong>short marks</strong> under each row are the medians. When the violet mark sits left of the gray one, remote workers at that level earn less.</li>
+              <li>Every row uses the same vertical scale, so a flatter, wider curve means pay is more spread out.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>How I built it: HTML5 Canvas</summary>
+            <p class="muted">The chart bins about 64,000 salaries and redraws on every mouse move for the hover band. Canvas paints pixels directly instead of keeping an element for every shape, so it stays fast at this size. I scale it by the screen's pixel density so it stays sharp on Retina displays, and redraw it whenever the page width changes.</p>
+          </details>
+          <details>
+            <summary>Show as a table</summary>
+            <div class="table-wrap"><table id="remote-table"></table></div>
+          </details>
+        </div>
       </article>
 
-      <article class="finding">
-        <h3>The AI premium is real, but it isn't growing</h3>
-        <p>I grouped 400+ job titles into four role families by keyword. In 2025, the AI/ML median was 17% above Data Science and 64% above Analytics. The premium over Data Science was about the same in 2022 (19%). What did change is volume: AI/ML went from 11% to 19% of the responses in these four families.</p>
+      <!-- 3 · Chart.js -->
+      <article class="finding" id="premium">
+        <h3>Is the "AI premium" real, and is it holding?</h3>
+        <div class="chart-card" id="premium-card">
+          <p id="premium-cap">Median salary by role family · US companies, full-time, 2022–2025. Hover a year to compare.</p>
+          <div class="d-toggle" role="group" aria-label="Metric">
+            <button type="button" data-metric="median" aria-pressed="true">Median salary</button>
+            <button type="button" data-metric="share" aria-pressed="false">Share of responses</button>
+          </div>
+          <ul class="legend">
+            <li><span class="swatch" style="background:var(--cA)"></span>AI/ML</li>
+            <li><span class="swatch" style="background:var(--cB)"></span>Data Science</li>
+            <li><span class="swatch" style="background:var(--cC)"></span>Data Engineering</li>
+            <li><span class="swatch" style="background:var(--cD)"></span>Analytics</li>
+          </ul>
+          <div class="chart chart-tall" id="premium-chart"><canvas id="premium-canvas" role="img" aria-label="Line chart of median salary by role family, 2022 to 2025. AI/ML stays highest near $180k; Analytics lowest near $110k."></canvas></div>
+        </div>
+        <p>Yes, but it isn't growing. In 2025 the AI/ML median was 17% above Data Science and 64% above Analytics. The premium over Data Science was about the same in 2022 (19%). What did change is volume: AI/ML went from 11% to 19% of the responses in these four families.</p>
         <ul class="stats"><li><b>$180k</b>AI/ML median, 2025</li><li><b>+17%</b>Over Data Science</li><li><b>11% → 19%</b>AI/ML share of responses</li></ul>
-        <figure>
-          <img src="../assets/img/ai-pay-premium.png" alt="Line chart of median salary by role family from 2022 to 2025: AI/ML stays highest near $180k, Data Science and Data Engineering near $150k, Analytics near $110k">
-          <figcaption>Median salary by role family, 2022–2025. <a href="ai-talent-pay/viz3-chartjs.html">Open the live chart (Chart.js) →</a></figcaption>
-        </figure>
+        <div>
+          <details>
+            <summary>How to read this chart</summary>
+            <ul class="plain-list">
+              <li>Each line is one role family. The vertical gap between two lines is the pay premium one family has over the other.</li>
+              <li>Switch to <strong>Share of responses</strong> to see each family's slice of all responses that year, a rough sign of how common the role is.</li>
+              <li>The two views use different units, so they are separate views rather than two scales on one chart.</li>
+              <li>2022 has far fewer responses than later years (the count is in the hover), so read it with more caution.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>How I built it: Chart.js</summary>
+            <p class="muted">A standard line chart over time is what a library does well: it gives me tested axes, resizing and an accessible tooltip with little code. I customized it to fit this site. The colors come from the site's own color variables, the toggle swaps the data without redrawing the page, and a small plugin I wrote labels each line at its end so the colors are never the only way to tell them apart. Chart.js is saved on this site rather than loaded from another server.</p>
+          </details>
+          <details>
+            <summary>Show as a table</summary>
+            <div class="table-wrap"><table id="premium-table"></table></div>
+          </details>
+        </div>
       </article>
 
     </div>
@@ -120,33 +186,30 @@
 
 <section id="method">
   <div class="wrap">
-    <h2>Why three different techniques</h2>
-    <div class="three">
-      <div><h3>SVG for the range plot</h3><p>A few hundred shapes, each one hoverable with sharp text. Every circle, bar and label is an SVG element I create in JavaScript.</p></div>
-      <div><h3>Canvas for the distributions</h3><p>The ridgeline bins about 64,000 records and redraws on every mouse move. Canvas draws pixels directly, so it stays fast and sharp on Retina screens.</p></div>
-      <div><h3>Chart.js for the trend</h3><p>A standard line chart is what a library does well. I added a toggle and a small plugin that labels each line at its end.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="caveats">
-  <div class="wrap two">
-    <div>
-      <h2>Choices I made</h2>
+    <h2>Data, definitions and limits</h2>
+    <details>
+      <summary>About the data</summary>
+      <p class="muted">The <a href="https://github.com/foorilla/ai-jobs-net-salaries" target="_blank" rel="noopener">ai-jobs.net salary survey</a> is public (CC0) and updated continuously. Each of its 151,445 rows is one anonymous response with 11 columns: year, experience level, employment type, job title, salary, currency, salary in US dollars, where the employee lives, remote ratio, company location and company size. This page loads that one CSV file and computes every number in the browser. Nothing is pre-calculated.</p>
+    </details>
+    <details>
+      <summary>Definitions</summary>
       <ul class="plain-list">
-        <li><strong>Medians, not averages,</strong> because a few $500k+ responses would pull averages up.</li>
-        <li><strong>Full-time roles at US companies, 2022–2025.</strong> Earlier years have too few responses.</li>
-        <li><strong>Four role families</strong> (AI/ML, Data Science, Data Engineering, Analytics), grouped by keywords in the job title.</li>
+        <li><strong>Median:</strong> the middle salary when all are sorted. I use it instead of the average because a few $500k+ responses would pull an average up.</li>
+        <li><strong>Percentile:</strong> the 25th percentile is the salary that 25% of people earn less than. The middle 50% runs from the 25th to the 75th.</li>
+        <li><strong>Experience level:</strong> Entry, Mid, Senior or Executive, as each person reported it.</li>
+        <li><strong>Remote ratio:</strong> 0 is on-site, 50 is hybrid, 100 is fully remote. Hybrid is under 1% of the sample, so I left it out of the remote chart.</li>
+        <li><strong>Role family:</strong> my grouping of 400+ job titles by keyword. AI/ML covers titles like Machine Learning Engineer, AI Engineer and Applied Scientist; Data Science covers Data Scientist; Data Engineering covers Data Engineer, Analytics Engineer and Data Architect; Analytics covers analyst and business intelligence titles.</li>
       </ul>
-    </div>
-    <div>
-      <h2>Limits</h2>
+    </details>
+    <details>
+      <summary>Choices I made and limits</summary>
       <ul class="plain-list">
+        <li>I kept full-time roles at US companies from 2022 to 2025. Earlier years have too few responses.</li>
         <li>Responses are voluntary, so this is not a random sample of workers.</li>
         <li>Location is country-level only, so I can't separate the Bay Area from the rest of the US.</li>
         <li>Keyword grouping is a judgment call. A title like "Engineer" with no other words falls outside all four families.</li>
       </ul>
-    </div>
+    </details>
   </div>
 </section>
 
@@ -177,5 +240,8 @@
   </div>
 </footer>
 
+<div class="tip" id="tip" role="status"></div>
+<script src="ai-talent-pay/chart.umd.min.js"></script>
+<script src="ai-talent-pay/charts.js"></script>
 </body>
 </html>
