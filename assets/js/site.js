@@ -1,6 +1,6 @@
 /* Homepage script: live mini-demos and the Boulder clock.
    Every demo number comes from Liam's project pages. Mount a demo with:
-   <div data-demo="ai"></div>  <div data-demo="contoso"></div>  <div data-demo="fair"></div> */
+   <div data-demo="ev"></div>  <div data-demo="ai"></div>  <div data-demo="contoso"></div>  <div data-demo="fair"></div> */
 (function () {
   var AI = {
     conds: [
@@ -26,6 +26,15 @@
       ["Native American men", 32.8], ["Black men", 21], ["White men", 19], ["Asian men", 17], ["Hispanic men", 16],
       ["Native American women", 14], ["White women", 6], ["Black women", 5], ["Hispanic women", 4.9], ["Asian women", 2, true]] }
   };
+
+  var EV = [
+    { name: "Busiest chargers", cap: "Share of all completed sessions", max: 12, fmt: function (v) { return v.toFixed(1) + "%"; },
+      note: "Two chargers handle 20.5% of sessions. The ten least-used handle 6% combined.",
+      rows: [["North Boulder Rec", 10.8], ["Chautauqua", 9.7], ["Carpenter Park #1", 7.3], ["East Boulder Rec", 6.9], ["1104 Spruce", 6.7]] },
+    { name: "Idle time", cap: "Share of plug-in time spent parked but not charging", max: 35, fmt: function (v) { return v + "%"; },
+      note: "Downtown, 29% of plug-in time is idle, about twice the rate at parks.",
+      rows: [["Other city site", 31], ["Downtown", 29], ["Boulder Junction", 23], ["Rec center", 18], ["Park", 14]] }
+  ];
 
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -196,7 +205,20 @@
     t.pick(0);
   }
 
-  var MAKERS = { ai: demoAI, contoso: demoContoso, fair: demoFair };
+  function demoEV(el) {
+    var cap = h("p", "d-cap"), read = h("p", "d-read"), box = h("div");
+    read.setAttribute("aria-live", "polite");
+    var t = toggle(EV.map(function (v) { return v.name; }), function (i) {
+      var v = EV[i], chart = bars(v.rows, v.max, v.fmt);
+      box.textContent = ""; box.appendChild(chart);
+      chart.set(v.rows.map(function (r) { return r[1]; }));
+      cap.textContent = v.cap; read.textContent = v.note;
+    }, "Pick a view");
+    el.append(cap, t, box, read);
+    t.pick(0);
+  }
+
+  var MAKERS = { ev: demoEV, ai: demoAI, contoso: demoContoso, fair: demoFair };
   document.querySelectorAll("[data-demo]").forEach(function (el) {
     el.classList.add("demo");
     MAKERS[el.dataset.demo](el);

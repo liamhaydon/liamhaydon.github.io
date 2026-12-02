@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who's Using Boulder's EV Chargers? · Liam Haydon</title>
+  <meta name="description" content="An Excel Table and PivotTable analysis of 77,611 public EV charging sessions from the City of Boulder, checked with SQL.">
+  <link rel="canonical" href="https://liamhaydon.github.io/projects/boulder-ev-charging.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Who's Using Boulder's EV Chargers? · Liam Haydon">
+  <meta property="og:description" content="Excel Tables, PivotTables and SQL on six years of City of Boulder EV charging data.">
+  <meta property="og:url" content="https://liamhaydon.github.io/projects/boulder-ev-charging.html">
+  <meta property="og:image" content="https://liamhaydon.github.io/assets/img/ev-dashboard.png">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=12">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "name": "Who's Using Boulder's EV Chargers?",
+    "description": "An Excel Table, PivotTable and SQL analysis of 77,611 public EV charging sessions from the City of Boulder, 2018 to 2023.",
+    "url": "https://liamhaydon.github.io/projects/boulder-ev-charging.html",
+    "author": { "@type": "Person", "name": "Liam Haydon", "url": "https://liamhaydon.github.io/" },
+    "keywords": "Excel, Excel Tables, PivotTables, SQL, SQLite, data cleaning, open data"
+  }
+  </script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Liam Haydon</a>
+    <ul>
+      <li><a href="../index.html#work">Work</a></li>
+      <li><a href="../index.html#about">About</a></li>
+      <li><a href="../index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+<header class="page-head">
+  <div class="wrap">
+    <p class="kicker">Independent project · Excel and SQL</p>
+    <h1>Who's Using Boulder's EV Chargers?</h1>
+    <p class="lead">
+      The City of Boulder publishes every charging session at its public EV chargers.
+      I cleaned six years of it, put it in an Excel Table, and used PivotTables to see when and where people charge,
+      and how long they stay parked after they're done.
+    </p>
+    <dl class="facts">
+      <div><dt>Tools</dt><dd>Excel Tables · PivotTables · SQL (SQLite)</dd></div>
+      <div><dt>Data</dt><dd>City of Boulder · 77,611 sessions</dd></div>
+      <div><dt>Timeline</dt><dd>Fall 2026</dd></div>
+      <div><dt>Role</dt><dd>Solo</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section id="question">
+  <div class="wrap two">
+    <div>
+      <h2>The question</h2>
+      <p class="note">If you were running Boulder's public chargers, where would you add more, and what would you change?
+      To answer that I wanted to know three things: <strong>when</strong> people charge, <strong>which</strong> chargers do the most work,
+      and how much time cars spend <strong>plugged in but not charging</strong>, blocking the next driver.</p>
+    </div>
+    <div>
+      <h2>The data</h2>
+      <p class="muted">
+        One row per charging session at 29 city chargers, January 2018 to November 2023: the station, start and end time,
+        minutes plugged in, minutes actually charging, and energy delivered. It's real public data, so it needed real cleaning first.
+      </p>
+      <ul class="links">
+        <li><a class="primary" href="../assets/files/Boulder_EV_Charging.xlsx" download>Download the workbook (.xlsx, 13 MB)</a></li>
+        <li><a href="https://github.com/liamhaydon/liamhaydon.github.io/tree/main/sql" target="_blank" rel="noopener">SQL files</a></li>
+        <li><a href="https://open-data.bouldercolorado.gov/datasets/95992b3938be4622b07f0b05eba95d4c" target="_blank" rel="noopener">Original data</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="cleaning">
+  <div class="wrap">
+    <h2>Cleaning it first</h2>
+    <p class="muted">The download had 148,136 rows. About half of them shouldn't have been there.</p>
+    <ul class="plain-list">
+      <li><strong>62,385 exact duplicates.</strong> The export repeats overlapping time periods, so many sessions appear twice.</li>
+      <li><strong>7,737 sessions listed twice in two date formats.</strong> In June to August 2023 the file switches from <code>6/2/2023 5:23</code> to <code>2023-06-02 05:23:17</code>, and the same sessions show up in both. A normal duplicate check misses these. I caught them because those three months had about twice as many sessions as the months around them.</li>
+      <li><strong>403 sessions on city fleet chargers</strong>, which aren't open to the public.</li>
+      <li><strong>Renamed stations.</strong> Downtown chargers changed names in 2023 (COMM VITALITY → MUNICIPAL SC), so I gave each charger one name to keep its history together.</li>
+      <li><strong>Flagged, not deleted:</strong> 8,732 sessions that delivered 0 kWh and 806 plugged in for over 24 hours. They're labeled in a Status column, and the analysis uses the 68,073 completed sessions.</li>
+    </ul>
+    <ul class="stats"><li><b>148,136</b>Rows downloaded</li><li><b>77,611</b>Real sessions</li><li><b>68,073</b>Completed sessions analyzed</li></ul>
+  </div>
+</section>
+
+<!-- FINDINGS: numbered automatically. -->
+<section id="findings">
+  <div class="wrap">
+    <h2>What I found</h2>
+    <div class="findings">
+
+      <article class="finding">
+        <h3>Demand more than doubled after COVID</h3>
+        <p>Comparing January to November each year (2023's data stops in November), completed sessions fell by more than half in 2020, then grew every year after. 2023 had 33% more sessions than 2022 and more than twice as many as 2019.</p>
+        <ul class="stats"><li><b>8,909 → 20,765</b>Sessions, Jan–Nov 2019 vs 2023</li><li><b>−53%</b>2020 vs 2019</li><li><b>+33%</b>2023 vs 2022</li></ul>
+        <figure>
+          <img src="../assets/img/ev-dashboard.png" alt="Excel dashboard with total sessions, energy delivered and idle share, a column chart of sessions by year, a line chart by month, and slicers for year and location type">
+          <figcaption>The workbook's dashboard. Every chart is a PivotChart, and the slicers filter all of them at once.</figcaption>
+        </figure>
+      </article>
+
+      <article class="finding">
+        <h3>Weekday mornings and Saturday late mornings are the rush</h3>
+        <p>On weekdays the busiest start time is 8am, with a second bump around 5pm, which looks like commuters. On weekends the peak moves to 11am to 1pm. The single busiest hour of the week is Saturday at 11am. Only 6.7% of sessions start before 7am or after 9pm.</p>
+        <ul class="stats"><li><b>8am</b>Weekday peak</li><li><b>Sat 11am</b>Busiest hour of the week</li><li><b>6.7%</b>Start before 7am or after 9pm</li></ul>
+        <figure>
+          <img src="../assets/img/ev-busy-hours.png" alt="PivotTable of sessions by hour of day and weekday with a color scale, darkest at weekday 8am and Saturday late morning">
+          <figcaption>PivotTable: hour × weekday, with a color scale so the busy times stand out.</figcaption>
+        </figure>
+      </article>
+
+      <article class="finding">
+        <h3>Two chargers do a fifth of the work</h3>
+        <p>North Boulder Rec Center and the Chautauqua charger at 900 Baseline handle 20.5% of all completed sessions between them. The top five handle 41%. The ten least-used chargers together handle 6%.</p>
+        <ul class="stats"><li><b>10.8%</b>North Boulder Rec</li><li><b>9.7%</b>Chautauqua</li><li><b>6%</b>Bottom 10 chargers combined</li></ul>
+        <figure>
+          <img src="../assets/img/ev-stations.png" alt="PivotTable listing each charger with sessions, percent of sessions, energy delivered and average idle minutes, sorted busiest first">
+          <figcaption>PivotTable: one row per charger, sorted by sessions, with "% of Grand Total" as a second value.</figcaption>
+        </figure>
+      </article>
+
+      <article class="finding">
+        <h3>Downtown cars sit plugged in long after they're done</h3>
+        <p>Idle time is the time a car stays plugged in after it stops charging. Downtown, 29% of plug-in time is idle, about twice the rate at parks (14%). The average downtown session has 46 minutes of idle time. People seem to park at a downtown charger for their whole visit, not just for the charge.</p>
+        <ul class="stats"><li><b>29%</b>Idle share, downtown</li><li><b>14%</b>Idle share, parks</li><li><b>46 min</b>Avg idle per downtown session</li></ul>
+        <figure>
+          <img src="../assets/img/ev-idle.png" alt="PivotTable of sessions, average idle minutes and idle share by location type, with downtown and other city sites highest">
+          <figcaption>PivotTable: idle time by location type. Idle share is a calculated field (idle minutes ÷ plugged-in minutes).</figcaption>
+        </figure>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="excel">
+  <div class="wrap">
+    <h2>How the workbook is set up</h2>
+    <ul class="plain-list">
+      <li><strong>Sessions</strong> is an Excel Table called <code>tblSessions</code>. Five columns are formulas that fill down automatically, so anyone can click a cell and see how it was made.</li>
+      <li><strong>Four pivot sheets</strong> (By Year, Busy Hours, Stations, Idle Time) all read from that one table.</li>
+      <li><strong>Dashboard</strong> pulls its totals from the pivots with <code>GETPIVOTDATA</code>, and slicers for Year and Location Type filter every pivot at once.</li>
+      <li><strong>README</strong> lists the source and every cleaning step, so someone else can check my work.</li>
+    </ul>
+    <details>
+      <summary>The calculated columns</summary>
+      <pre><code>Year      =YEAR([@Start])
+Month     =TEXT([@Start],"mmm")
+Weekday   =TEXT([@Start],"ddd")
+Hour      =HOUR([@Start])
+Idle Min  =MAX(0,[@[Plugged In Min]]-[@[Charging Min]])</code></pre>
+      <ul class="plain-list">
+        <li><code>[@Start]</code> means "the Start value in this row." That's a structured reference, and it keeps working when new rows are added to the table.</li>
+        <li>Making Weekday and Hour their own columns lets a PivotTable put them on rows and columns, which is how the busy-hours grid is built.</li>
+        <li><code>MAX(0, …)</code> keeps idle time from ever going negative if the two durations are rounded differently.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section id="sql">
+  <div class="wrap">
+    <h2>Checking the pivots with SQL</h2>
+    <p class="muted">I loaded the same cleaned data into SQLite and wrote four queries, one per pivot. Each one returns the same numbers as its pivot. Two of them:</p>
+
+    <details>
+      <summary>Ranking the chargers</summary>
+      <pre><code>SELECT
+    RANK() OVER (ORDER BY COUNT(*) DESC)               AS rank,
+    station,
+    location_type,
+    COUNT(*)                                           AS sessions,
+    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_sessions
+FROM ev_sessions
+WHERE status = 'Completed'
+GROUP BY station, location_type
+ORDER BY rank;</code></pre>
+      <ul class="plain-list">
+        <li><strong>GROUP BY</strong> gives one row per charger, like the pivot's rows.</li>
+        <li><strong>RANK() OVER</strong> numbers the chargers from busiest to least used.</li>
+        <li><strong>SUM(COUNT(*)) OVER ()</strong> is the grand total of all sessions, so each charger's share matches "% of Grand Total" in Excel.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Idle time by location</summary>
+      <pre><code>SELECT
+    location_type,
+    COUNT(*)                                                          AS sessions,
+    ROUND(AVG(plugged_min - charging_min), 1)                         AS avg_idle_min,
+    ROUND(100.0 * SUM(plugged_min - charging_min) / SUM(plugged_min)) AS idle_pct_of_plugged_time
+FROM ev_sessions
+WHERE status = 'Completed'
+GROUP BY location_type
+ORDER BY idle_pct_of_plugged_time DESC;</code></pre>
+      <ul class="plain-list">
+        <li>Idle share is <em>total</em> idle minutes over <em>total</em> plugged-in minutes, not an average of each session's percentage. A few very long sessions would skew the average.</li>
+        <li>The Excel version is a pivot calculated field that does the same division on the summed columns.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section id="recommendation">
+  <div class="wrap">
+    <h2>What I'd tell the city</h2>
+    <div class="three">
+      <div><h3>Add an idle fee downtown</h3><p>Many networks charge a small fee once a car is full and still plugged in. Downtown is where cars sit longest after charging, so that's where a fee would free up the most time.</p></div>
+      <div><h3>Add ports where demand is</h3><p>North Boulder Rec and Chautauqua carry a fifth of all sessions. New ports there would help more drivers than new ports at the least-used sites.</p></div>
+      <div><h3>Look into failed plug-ins</h3><p>In 2023, 16% of plug-ins delivered no energy, up from 9% in 2022. This data can't say why (broken hardware, payment problems, or a change in how sessions were logged), but it's worth checking.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="applies">
+  <div class="wrap">
+    <h2>How this applies to your role</h2>
+    <div class="three">
+      <div><h3>Data or business analyst</h3><p>Turn a raw export into an Excel Table and PivotTables that someone else can filter and understand.</p></div>
+      <div><h3>Operations</h3><p>Use time-of-day and location patterns to decide where to add capacity and which rules to change.</p></div>
+      <div><h3>Any data team</h3><p>Check the data before trusting it. Here, missing the duplicates in two date formats would have made 2023's growth look like 75% instead of 33%.</p></div>
+    </div>
+  </div>
+</section>
+
+<nav class="next" aria-label="More projects">
+  <div class="wrap">
+    <a href="../index.html#work">← All projects</a>
+    <a href="ai-analyst-eval.html">Next: Can I Trust the AI Analyst? →</a>
+  </div>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Liam Haydon</span>
+    <span>Data: City of Boulder Open Data, Electric Vehicle Charging Station Data. Location types are my own grouping.</span>
+  </div>
+</footer>
+
+</body>
+</html>

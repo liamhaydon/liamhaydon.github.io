@@ -14,7 +14,8 @@ assets/favicon.svg          The LH mark (browser tab icon)
 assets/Liam-Haydon-Resume.pdf
 llms.txt                    Plain-text summary of the site for AI readers
 sitemap.xml, robots.txt     For search engines
-sql/                        SQL shown on the Contoso page, as runnable files
+sql/                        SQL shown on the Contoso and EV charging pages, as runnable files
+assets/files/               Downloads linked from project pages (the EV charging workbook)
 ```
 
 ## Rules
